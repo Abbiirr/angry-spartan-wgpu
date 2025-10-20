@@ -20,8 +20,20 @@
                     "src": "backgrounds/desert2.png"
                 },
                 {
-                    "alias": "sfx-sword",
-                    "src": "audio/sfx/sword_hit.mp3"
+                    "alias": "platform-long",
+                    "src": "platforms/platform_long.png"
+                },
+                {
+                    "alias": "platform-medium",
+                    "src": "platforms/platform_medium.png"
+                },
+                {
+                    "alias": "platform-small",
+                    "src": "platforms/platform_small.png"
+                },
+                {
+                    "alias": "platform-angle",
+                    "src": "platforms/platform_angle.png"
                 }
             ]
         }

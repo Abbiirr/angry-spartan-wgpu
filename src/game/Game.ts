@@ -1,4 +1,4 @@
-// ===== src/game/Game.ts =====
+// ===== src/game/Game.ts (simplified loading) =====
 import { Application, Assets } from 'pixi.js';
 import { SceneManager } from './managers/SceneManager';
 import { AssetManager } from './managers/AssetManager';
@@ -33,18 +33,23 @@ export class Game {
         const mount = document.getElementById('app') ?? document.body;
         mount.appendChild(this.app.canvas);
 
-        await Assets.init({
-            basePath: '/assets',
-            manifest: '/assets/manifest.json'
-        });
-
+        // Load assets directly without manifest
         try {
-            await Assets.loadBundle('game');
+            // Load all assets with absolute paths from public folder
+            await Assets.load([
+                { alias: 'player', src: '/assets/characters/gladiator.json' },
+                { alias: 'bg-oceanside', src: '/assets/backgrounds/oceanside.png' },
+                { alias: 'bg-desert-to-ocean', src: '/assets/backgrounds/desert_to_ocean.png' },
+                { alias: 'bg-desert2', src: '/assets/backgrounds/desert2.png' },
+                { alias: 'platform-long', src: '/assets/platforms/platform_long.png' },
+                { alias: 'platform-medium', src: '/assets/platforms/platform_medium.png' },
+                { alias: 'platform-small', src: '/assets/platforms/platform_small.png' }
+            ]);
+            console.log('Assets loaded successfully');
         } catch (err) {
-            console.warn('Some assets failed to load:', err);
-        }
-
-        const gameScene = new GameScene(this);
+            console.error('Failed to load assets:', err);
+            console.warn('Using fallback graphics');
+        } const gameScene = new GameScene(this);
         this.sceneManager.changeScene(gameScene);
 
         this.app.ticker.add((ticker) => {
