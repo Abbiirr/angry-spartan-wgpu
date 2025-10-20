@@ -1,0 +1,21 @@
+{
+    "bundles": [
+        {
+            "name": "game",
+            "assets": [
+                {
+                    "alias": "player",
+                    "src": "characters/gladiator.json"
+                },
+                {
+                    "alias": "bg-ocean",
+                    "src": "backgrounds/oceanside.png"
+                },
+                {
+                    "alias": "sfx-sword",
+                    "src": "audio/sfx/sword_hit.mp3"
+                }
+            ]
+        }
+    ]
+}
