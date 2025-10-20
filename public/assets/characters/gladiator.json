@@ -1,0 +1,141 @@
+{
+	"frames": [
+		{
+			"filename": "tile000.png",
+			"frame": {
+				"x": 1,
+				"y": 1,
+				"w": 167,
+				"h": 250
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 167,
+				"h": 250
+			},
+			"sourceSize": {
+				"w": 167,
+				"h": 250
+			}
+		},
+		{
+			"filename": "tile001.png",
+			"frame": {
+				"x": 170,
+				"y": 1,
+				"w": 167,
+				"h": 250
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 167,
+				"h": 250
+			},
+			"sourceSize": {
+				"w": 167,
+				"h": 250
+			}
+		},
+		{
+			"filename": "tile002.png",
+			"frame": {
+				"x": 339,
+				"y": 1,
+				"w": 167,
+				"h": 250
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 167,
+				"h": 250
+			},
+			"sourceSize": {
+				"w": 167,
+				"h": 250
+			}
+		},
+		{
+			"filename": "tile003.png",
+			"frame": {
+				"x": 508,
+				"y": 1,
+				"w": 167,
+				"h": 250
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 167,
+				"h": 250
+			},
+			"sourceSize": {
+				"w": 167,
+				"h": 250
+			}
+		},
+		{
+			"filename": "tile004.png",
+			"frame": {
+				"x": 677,
+				"y": 1,
+				"w": 167,
+				"h": 250
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 167,
+				"h": 250
+			},
+			"sourceSize": {
+				"w": 167,
+				"h": 250
+			}
+		},
+		{
+			"filename": "tile005.png",
+			"frame": {
+				"x": 846,
+				"y": 1,
+				"w": 165,
+				"h": 250
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 165,
+				"h": 250
+			},
+			"sourceSize": {
+				"w": 165,
+				"h": 250
+			}
+		}
+	],
+	"meta": {
+		"app": "http://www.codeandweb.com/texturepacker",
+		"version": "1.0",
+		"image": "gladiator.png",
+		"format": "RGBA8888",
+		"size": {
+			"w": 1012,
+			"h": 252
+		},
+		"scale": "1"
+	}
+}
