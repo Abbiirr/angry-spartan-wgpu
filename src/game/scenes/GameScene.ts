@@ -56,12 +56,12 @@ export class GameScene extends Scene {
         if (platformTexture) {
             // Create a very long platform by repeating the texture
             const platformWidth = platformTexture.width;
-            const platformY = 450;
+            const platformY = 650;
             const totalPlatformLength = 5000; // Make platform 5000 pixels long
             const repeatCount = Math.ceil(totalPlatformLength / platformWidth);
 
             for (let i = 0; i < repeatCount; i++) {
-                const platformX = i * platformWidth;
+                const platformX = i * platformWidth - i; // Overlap by 1 pixel to remove gaps
                 const platform = new Platform(platformTexture, platformX, platformY);
                 this.platforms.push(platform);
                 this.platformContainer.addChild(platform);
@@ -76,12 +76,12 @@ export class GameScene extends Scene {
             // Convert graphics to texture and repeat it
             const texture = this.game.app.renderer.generateTexture(platformGraphics);
             const platformWidth = 200;
-            const platformY = 450;
+            const platformY = 550;
             const totalPlatformLength = 5000;
             const repeatCount = Math.ceil(totalPlatformLength / platformWidth);
 
             for (let i = 0; i < repeatCount; i++) {
-                const platformX = i * platformWidth;
+                const platformX = i * platformWidth - i; // Overlap by 1 pixel to remove gaps
                 const platform = new Platform(texture, platformX, platformY);
                 this.platforms.push(platform);
                 this.platformContainer.addChild(platform);
@@ -112,7 +112,7 @@ export class GameScene extends Scene {
 
         // Start player on the platform
         this.player.x = 400;
-        this.player.y = 450;
+        this.player.y = 550;
         this.worldContainer.addChild(this.player);
     }
 
