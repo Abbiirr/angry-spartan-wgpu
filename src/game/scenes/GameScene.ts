@@ -1,13 +1,15 @@
 // ===== src/game/scenes/GameScene.ts =====
-import { Assets, TilingSprite } from 'pixi.js';
+import { Assets, Container } from 'pixi.js';
 import { Scene } from './Scene';
 import { Player } from '../entities/Player';
 import { Game } from '../Game';
 import { GROUND_Y, PLAYER_SPEED, JUMP_POWER } from '../utils/constants';
+import { BackgroundSystem } from '../systems/BackgroundSystem';
 
 export class GameScene extends Scene {
     player!: Player;
-    background!: TilingSprite;
+    backgroundSystem!: BackgroundSystem;
+    backgroundContainer!: Container;
 
     constructor(game: Game) {
         super(game);
@@ -19,17 +21,25 @@ export class GameScene extends Scene {
     }
 
     setupBackground(): void {
-        const bgTexture = Assets.get('backgrounds/oceanside.png');
-        if (bgTexture) {
-            this.background = new TilingSprite(bgTexture, this.game.app.screen.width, this.game.app.screen.height);
-            this.background.tilePosition.x = 0;
-            this.background.tilePosition.y = 0;
-            this.addChild(this.background);
-        }
+        this.backgroundContainer = new Container();
+        this.addChild(this.backgroundContainer);
+
+        const backgroundSequence = [
+            'bg-oceanside',
+            'bg-desert-to-ocean',
+            'bg-desert2'
+        ];
+
+        this.backgroundSystem = new BackgroundSystem(
+            this.backgroundContainer,
+            backgroundSequence,
+            this.game.app.screen.width,
+            this.game.app.screen.height
+        );
     }
 
     setupPlayer(): void {
-        const sheet = Assets.get('characters/gladiator.json');
+        const sheet = Assets.get('player');
         if (!sheet) return;
 
         const textures = Object.keys(sheet.textures)
@@ -90,10 +100,16 @@ export class GameScene extends Scene {
         this.player.x = Math.max(playerWidth * 0.5,
             Math.min(this.player.x, this.game.app.screen.width - playerWidth * 0.5));
 
-        if (this.background) {
-            this.background.tilePosition.x -= this.player.velocity.x * 0.5 * delta;
+        if (this.backgroundSystem) {
+            // Scroll background based on player movement (parallax effect)
+            this.backgroundSystem.setScrollSpeed(-this.player.velocity.x * 0.5);
+            this.backgroundSystem.update(delta);
         }
     }
 
-    onExit(): void { }
+    onExit(): void {
+        if (this.backgroundSystem) {
+            this.backgroundSystem.destroy();
+        }
+    }
 }

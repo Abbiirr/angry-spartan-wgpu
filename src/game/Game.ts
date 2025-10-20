@@ -33,14 +33,13 @@ export class Game {
         const mount = document.getElementById('app') ?? document.body;
         mount.appendChild(this.app.canvas);
 
-        await Assets.init({ basePath: '/assets' });
+        await Assets.init({
+            basePath: '/assets',
+            manifest: '/assets/manifest.json'
+        });
 
         try {
-            await this.assetManager.load([
-                'characters/gladiator.json',
-                'characters/gladiator.png',
-                'backgrounds/oceanside.png'
-            ]);
+            await Assets.loadBundle('game');
         } catch (err) {
             console.warn('Some assets failed to load:', err);
         }

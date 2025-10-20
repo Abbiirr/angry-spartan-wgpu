@@ -8,8 +8,16 @@
                     "src": "characters/gladiator.json"
                 },
                 {
-                    "alias": "bg-ocean",
+                    "alias": "bg-oceanside",
                     "src": "backgrounds/oceanside.png"
+                },
+                {
+                    "alias": "bg-desert-to-ocean",
+                    "src": "backgrounds/desert_to_ocean.png"
+                },
+                {
+                    "alias": "bg-desert2",
+                    "src": "backgrounds/desert2.png"
                 },
                 {
                     "alias": "sfx-sword",
