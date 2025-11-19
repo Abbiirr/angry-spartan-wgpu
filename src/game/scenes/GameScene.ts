@@ -1,7 +1,7 @@
 // ===== src/game/scenes/GameScene.ts =====
 import { Assets, Container, Graphics } from 'pixi.js';
 import { Scene } from './Scene';
-import { Player } from '../entities/Player';
+import { Player, PlayerState } from '../entities/Player';
 import { Platform } from '../entities/Platform';
 import { Game } from '../Game';
 import { PLAYER_SPEED, JUMP_POWER } from '../utils/constants';
@@ -50,30 +50,64 @@ export class GameScene extends Scene {
         this.platformContainer = new Container();
         this.worldContainer.addChild(this.platformContainer);
 
-        // Try to load platform texture, fallback to graphics if not found
-        const platformTexture = Assets.get('platform-long');
+        // Try to load platform textures
+        const platformLongTexture = Assets.get('platform-long');
+        const platformMediumTexture = Assets.get('platform-medium');
+        const platformSmallTexture = Assets.get('platform-small');
 
-        if (platformTexture) {
-            // Create a very long platform by repeating the texture
-            const platformWidth = platformTexture.width;
-            const platformY = 650;
-            const totalPlatformLength = 5000; // Make platform 5000 pixels long
-            const repeatCount = Math.ceil(totalPlatformLength / platformWidth);
+        if (platformLongTexture) {
+            // Create ground platform - very long
+            const platformWidth = platformLongTexture.width;
+            const groundY = 650;
+            const totalGroundLength = 5000;
+            const repeatCount = Math.ceil(totalGroundLength / platformWidth);
 
             for (let i = 0; i < repeatCount; i++) {
-                const platformX = i * platformWidth - i; // Overlap by 1 pixel to remove gaps
-                const platform = new Platform(platformTexture, platformX, platformY);
+                const platformX = i * platformWidth - i;
+                const platform = new Platform(platformLongTexture, platformX, groundY);
                 this.platforms.push(platform);
                 this.platformContainer.addChild(platform);
             }
+
+            // Add elevated platforms for platforming gameplay
+            // Medium platforms
+            if (platformMediumTexture) {
+                // First set of platforms
+                this.addPlatform(platformMediumTexture, 600, 500);
+                this.addPlatform(platformMediumTexture, 900, 450);
+                this.addPlatform(platformMediumTexture, 1200, 400);
+                this.addPlatform(platformMediumTexture, 1500, 350);
+
+                // Second set - going back down
+                this.addPlatform(platformMediumTexture, 1800, 400);
+                this.addPlatform(platformMediumTexture, 2100, 450);
+                this.addPlatform(platformMediumTexture, 2400, 500);
+
+                // Third set - higher platforms
+                this.addPlatform(platformMediumTexture, 2800, 350);
+                this.addPlatform(platformMediumTexture, 3200, 300);
+                this.addPlatform(platformMediumTexture, 3600, 350);
+
+                // Fourth set - back to ground level area
+                this.addPlatform(platformMediumTexture, 4000, 500);
+                this.addPlatform(platformMediumTexture, 4400, 550);
+            }
+
+            // Small platforms for challenging jumps
+            if (platformSmallTexture) {
+                this.addPlatform(platformSmallTexture, 750, 400);
+                this.addPlatform(platformSmallTexture, 1050, 350);
+                this.addPlatform(platformSmallTexture, 1350, 300);
+                this.addPlatform(platformSmallTexture, 2950, 250);
+                this.addPlatform(platformSmallTexture, 3400, 250);
+            }
         } else {
-            // Create a simple graphics platform as fallback
+            // Fallback: Create simple graphics platforms
             const platformGraphics = new Graphics();
             platformGraphics.beginFill(0x8B4513);
             platformGraphics.drawRect(0, 0, 200, 40);
             platformGraphics.endFill();
 
-            // Convert graphics to texture and repeat it
             const texture = this.game.app.renderer.generateTexture(platformGraphics);
             const platformWidth = 200;
             const platformY = 550;
@@ -81,12 +115,18 @@ export class GameScene extends Scene {
             const repeatCount = Math.ceil(totalPlatformLength / platformWidth);
 
             for (let i = 0; i < repeatCount; i++) {
-                const platformX = i * platformWidth - i; // Overlap by 1 pixel to remove gaps
+                const platformX = i * platformWidth - i;
                 const platform = new Platform(texture, platformX, platformY);
                 this.platforms.push(platform);
                 this.platformContainer.addChild(platform);
             }
         }
+    }
+
+    private addPlatform(texture: any, x: number, y: number): void {
+        const platform = new Platform(texture, x, y);
+        this.platforms.push(platform);
+        this.platformContainer.addChild(platform);
     }
 
     setupPlayer(): void {
@@ -122,35 +162,53 @@ export class GameScene extends Scene {
         const input = this.game.input;
         const physics = this.game.physics;
 
-        // Horizontal movement
-        const movingRight = input.isKeyDown('arrowright') || input.isKeyDown('d');
-        const movingLeft = input.isKeyDown('arrowleft') || input.isKeyDown('a');
-
-        if (movingRight) {
-            this.player.velocity.x = PLAYER_SPEED;
-            this.player.sprite.scale.x = Math.abs(this.player.sprite.scale.x);
-            if (!this.player.sprite.playing) this.player.sprite.play();
-        } else if (movingLeft) {
-            this.player.velocity.x = -PLAYER_SPEED;
-            this.player.sprite.scale.x = -Math.abs(this.player.sprite.scale.x);
-            if (!this.player.sprite.playing) this.player.sprite.play();
-        } else {
-            this.player.velocity.x = 0;
-            if (this.player.sprite.playing) {
-                this.player.sprite.gotoAndStop(0);
-            }
+        // Attack input
+        if ((input.isKeyDown('x') || input.isKeyDown('j')) && !this.player.isAttacking) {
+            this.player.attack();
         }
 
-        // Jumping
-        const jump = input.isKeyDown(' ') || input.isKeyDown('arrowup');
-        if (jump && this.player.isGrounded) {
-            this.player.velocity.y = -JUMP_POWER;
-            this.player.isGrounded = false;
+        // Don't allow movement during attack
+        if (!this.player.isAttacking) {
+            // Horizontal movement
+            const movingRight = input.isKeyDown('arrowright') || input.isKeyDown('d');
+            const movingLeft = input.isKeyDown('arrowleft') || input.isKeyDown('a');
+
+            if (movingRight) {
+                this.player.velocity.x = PLAYER_SPEED;
+                this.player.setFacingDirection(true);
+                if (this.player.isGrounded) {
+                    this.player.setState(PlayerState.RUN);
+                }
+            } else if (movingLeft) {
+                this.player.velocity.x = -PLAYER_SPEED;
+                this.player.setFacingDirection(false);
+                if (this.player.isGrounded) {
+                    this.player.setState(PlayerState.RUN);
+                }
+            } else {
+                this.player.velocity.x = 0;
+                if (this.player.isGrounded) {
+                    this.player.setState(PlayerState.IDLE);
+                }
+            }
+
+            // Jumping
+            const jump = input.isKeyDown(' ') || input.isKeyDown('arrowup') || input.isKeyDown('w');
+            if (jump && this.player.isGrounded) {
+                this.player.velocity.y = -JUMP_POWER;
+                this.player.isGrounded = false;
+                this.player.setState(PlayerState.JUMP);
+            }
+        } else {
+            // Stop horizontal movement during attack
+            this.player.velocity.x = 0;
         }
 
         // Apply physics
         physics.applyGravity(this.player);
-        physics.applyFriction(this.player);
+        if (!this.player.isAttacking) {
+            physics.applyFriction(this.player);
+        }
 
         // Update player position
         this.player.update(delta);
@@ -163,20 +221,33 @@ export class GameScene extends Scene {
             const platformTop = collidedPlatform.getBounds().y;
             this.player.y = platformTop;
             this.player.velocity.y = 0;
-            this.player.isGrounded = true;
+
+            if (!this.player.isGrounded) {
+                // Just landed
+                this.player.isGrounded = true;
+                if (!this.player.isAttacking) {
+                    this.player.setState(PlayerState.IDLE);
+                }
+            }
         } else {
             // In air
-            this.player.isGrounded = false;
+            if (this.player.isGrounded) {
+                this.player.isGrounded = false;
+                if (!this.player.isAttacking) {
+                    this.player.setState(PlayerState.JUMP);
+                }
+            }
         }
 
         // Check if player fell off screen (death condition)
-        if (this.player.y > this.game.app.screen.height) {
+        if (this.player.y > this.game.app.screen.height + 100) {
             console.log('Player died!');
             // Reset player position to starting point
             this.player.x = 400;
             this.player.y = 200;
             this.player.velocity.x = 0;
             this.player.velocity.y = 0;
+            this.player.setState(PlayerState.IDLE);
         }
 
         // Camera follows player horizontally

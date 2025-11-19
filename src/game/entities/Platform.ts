@@ -17,11 +17,11 @@ export class Platform extends Entity {
         this.y = y;
     }
 
-    update(delta: number): void {
+    update(_delta: number): void {
         // Platforms are static
     }
 
-    takeDamage(amount: number): void {
+    takeDamage(_amount: number): void {
         // Platforms don't take damage
     }
 }

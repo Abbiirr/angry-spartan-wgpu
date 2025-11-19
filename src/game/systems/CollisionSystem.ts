@@ -9,8 +9,14 @@ export class CollisionSystem {
 
         for (const platform of platforms) {
             const platformBounds = platform.getBounds();
+            const platformRect = new Rectangle(
+                platformBounds.x,
+                platformBounds.y,
+                platformBounds.width,
+                platformBounds.height
+            );
 
-            if (this.intersects(playerBounds, platformBounds)) {
+            if (this.intersects(playerBounds, platformRect)) {
                 // Check if player is falling onto platform (not jumping through)
                 if (player.velocity.y >= 0) {
                     const playerBottom = playerBounds.y + playerBounds.height;
